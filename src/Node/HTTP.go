@@ -146,8 +146,13 @@ func performClientRequest(optsMap map[string]gopurs_runtime.Value) interface{} {
 	
 	headers := make(map[string]string)
 	if val, ok := optsMap["headers"]; ok {
-		if val.Type >= gopurs_runtime.TypeRecord0 && val.Type <= gopurs_runtime.TypeRecordData {
+		if val.Type == gopurs_runtime.TypeRecord || val.Type == gopurs_runtime.TypeRecord2Int32 || (val.Type >= gopurs_runtime.TypeRecord0 && val.Type <= gopurs_runtime.TypeRecordData) {
 			hm := gopurs_runtime.RecordToMap(val)
+			for k, v := range hm {
+				headers[k] = gopurs_runtime.Unbox[string](v)
+			}
+		} else if val.Type == gopurs_runtime.TypeObject || val.Type == gopurs_runtime.TypeObjectTable {
+			hm := gopurs_runtime.AsObjectMap(val)
 			for k, v := range hm {
 				headers[k] = gopurs_runtime.Unbox[string](v)
 			}
