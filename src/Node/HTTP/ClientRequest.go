@@ -1,10 +1,10 @@
-package main
+package clientrequest
 
-func Path(arg0 interface{}) interface{} { return "" }
-func Method(arg0 interface{}) interface{} { return "" }
-func Host(arg0 interface{}) interface{} { return "" }
-func Protocol(arg0 interface{}) interface{} { return "" }
-func ReusedSocket(arg0 interface{}) interface{} { return false }
-func SetNoDelayImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func SetSocketKeepAliveImpl(arg0 interface{}, arg1 interface{}, arg2 interface{}) interface{} { return nil }
-func SetTimeoutImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
+func Path(_ any) string                               { return "" }
+func Method(_ any) string                             { return "" }
+func Host(_ any) string                               { return "" }
+func Protocol(_ any) string                           { return "" }
+func ReusedSocket(_ any) bool                         { return false }
+func SetNoDelayImpl(_ bool, _ any)                    {}
+func SetSocketKeepAliveImpl(_ bool, _ float64, _ any) {}
+func SetTimeoutImpl(_ float64, _ any)                 {}

@@ -1,18 +1,18 @@
-package main
+package server
 
-func BytesParsed(arg0 interface{}) interface{} { return nil }
-func RawPacket(arg0 interface{}) interface{} { return nil }
-func CloseAllConnectionsImpl(arg0 interface{}) interface{} { return nil }
-func CloseIdleConnectionsImpl(arg0 interface{}) interface{} { return nil }
-func HeadersTimeoutImpl(arg0 interface{}) interface{} { return nil }
-func SetHeadersTimeoutImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func MaxHeadersCountImpl(arg0 interface{}) interface{} { return nil }
-func SetMaxHeadersCountImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func RequestTimeoutImpl(arg0 interface{}) interface{} { return nil }
-func SetRequestTimeoutImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func MaxRequestsPerSocketImpl(arg0 interface{}) interface{} { return nil }
-func SetMaxRequestsPerSocketImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func TimeoutImpl(arg0 interface{}) interface{} { return nil }
-func SetTimeoutImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func KeepAliveTimeoutImpl(arg0 interface{}) interface{} { return nil }
-func SetKeepAliveTimeoutImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
+func BytesParsed(_ any) int64                    { return 0 }
+func RawPacket(_ any) any                        { return nil }
+func CloseAllConnectionsImpl(_ any)              {}
+func CloseIdleConnectionsImpl(_ any)             {}
+func HeadersTimeoutImpl(_ any) int64             { return 0 }
+func SetHeadersTimeoutImpl(_ int64, _ any)       {}
+func MaxHeadersCountImpl(_ any) int64            { return 0 }
+func SetMaxHeadersCountImpl(_ int64, _ any)      {}
+func RequestTimeoutImpl(_ any) float64           { return 0 }
+func SetRequestTimeoutImpl(_ float64, _ any)     {}
+func MaxRequestsPerSocketImpl(_ any) int64       { return 0 }
+func SetMaxRequestsPerSocketImpl(_ int64, _ any) {}
+func TimeoutImpl(_ any) float64                  { return 0 }
+func SetTimeoutImpl(_ float64, _ any)            {}
+func KeepAliveTimeoutImpl(_ any) float64         { return 0 }
+func SetKeepAliveTimeoutImpl(_ float64, _ any)   {}

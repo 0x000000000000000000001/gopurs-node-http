@@ -1,38 +1,18 @@
-package main
+package serverresponse
 
-import "net/http"
-
-type ServerResponse struct {
-	Writer http.ResponseWriter
-	done   chan struct{}
-	closed bool
-}
-
-func (s *ServerResponse) Write(p []byte) (n int, err error) {
-	return s.Writer.Write(p)
-}
-
-func (s *ServerResponse) Close() error {
-	if !s.closed {
-		s.closed = true
-		close(s.done)
-	}
-	return nil
-}
-
-func Req(arg0 interface{}) interface{} { return nil }
-func SendDateImpl(arg0 interface{}) interface{} { return nil }
-func SetSendDateImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func StatusCodeImpl(arg0 interface{}) interface{} { return nil }
-func SetStatusCodeImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func StatusMessageImpl(arg0 interface{}) interface{} { return nil }
-func SetStatusMessageImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func StrictContentLengthImpl(arg0 interface{}) interface{} { return nil }
-func SetStrictContentLengthImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func WriteEarlyHintsImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func WriteEarlyHintsCbImpl(arg0 interface{}, arg1 interface{}, arg2 interface{}) interface{} { return nil }
-func WriteHeadImpl(arg0 interface{}, arg1 interface{}) interface{} { return nil }
-func WriteHeadMsgImpl(arg0 interface{}, arg1 interface{}, arg2 interface{}) interface{} { return nil }
-func WriteHeadHeadersImpl(arg0 interface{}, arg1 interface{}, arg2 interface{}) interface{} { return nil }
-func WriteHeadMsgHeadersImpl(arg0 interface{}, arg1 interface{}, arg2 interface{}, arg3 interface{}) interface{} { return nil }
-func WriteProcessingImpl(arg0 interface{}) interface{} { return nil }
+func Req(_ any) any                                           { return nil }
+func SendDateImpl(_ any) bool                                 { return true }
+func SetSendDateImpl(_ bool, _ any)                           {}
+func StatusCodeImpl(_ any) int64                              { return 200 }
+func SetStatusCodeImpl(_ int64, _ any)                        {}
+func StatusMessageImpl(_ any) string                          { return "" }
+func SetStatusMessageImpl(_ string, _ any)                    {}
+func StrictContentLengthImpl(_ any) bool                      { return false }
+func SetStrictContentLengthImpl(_ bool, _ any)                {}
+func WriteEarlyHintsImpl(_ any, _ any)                        {}
+func WriteEarlyHintsCbImpl(_ any, _ any, _ any)               {}
+func WriteHeadImpl(_ int64, _ any)                            {}
+func WriteHeadMsgImpl(_ int64, _ string, _ any)               {}
+func WriteHeadHeadersImpl(_ int64, _ any, _ any)              {}
+func WriteHeadMsgHeadersImpl(_ int64, _ string, _ any, _ any) {}
+func WriteProcessingImpl(_ any)                               {}

@@ -1,8 +1,8 @@
-package Test_Main
+package maintest
 
 import "os"
 
-func testStdout() interface{} {
+func testStdout() any {
 	emitter := Node_EventEmitter_NewImpl(nil).(*EventEmitter)
 	emitter.Any = os.Stdout
 	return emitter

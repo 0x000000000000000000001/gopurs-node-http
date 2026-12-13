@@ -14,7 +14,7 @@ launcher that exits while leaving tests running.
 Run from the repository root:
 
 ```sh
-node test/https-fixture.mjs ./output/go_test_app
+node test/https-fixture.mjs ./.build/test_app
 node test/https-fixture.mjs node --input-type=module -e "import { main } from './output/Test.Main/index.js'; main();"
 ```
 

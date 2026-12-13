@@ -92,13 +92,17 @@ testBasic = do
   server # once_ Server.requestH (respond (killServer server))
   let netServer = Server.toNetServer server
   netServer # once_ NetServer.listeningH do
-    log "Listening on port 8080."
-    let uri = "http://localhost:8080"
-    log ("GET " <> uri <> ":")
-    req <- HTTP.get uri
-    req # once_ Client.responseH logResponse
-    end (OM.toWriteable $ Client.toOutgoingMessage req)
-  listenTcp netServer { host: "localhost", port: 8080 }
+    mbAddr <- NetServer.addressTcp netServer
+    case mbAddr of
+      Nothing -> unsafeCrashWith "testBasic: missing server address"
+      Just { port } -> do
+        log $ "Listening on port " <> show port <> "."
+        let uri = "http://localhost:" <> show port
+        log ("GET " <> uri <> ":")
+        req <- HTTP.get uri
+        req # once_ Client.responseH logResponse
+        end (OM.toWriteable $ Client.toOutgoingMessage req)
+  listenTcp netServer { host: "localhost", port: 0 }
 
 mockCert :: String
 mockCert =
@@ -165,21 +169,25 @@ testHttpsServer = do
   server # once_ Server.requestH (respond (killServer server))
   let netServer = Server.toNetServer server
   netServer # once_ NetServer.listeningH do
-    log "Listening on port 8081."
-    let
-      optsR =
-        { protocol: "https:"
-        , method: "GET"
-        , hostname: "localhost"
-        , port: 8081
-        , path: "/"
-        , rejectUnauthorized: false
-        }
-    log $ optsR.method <> " " <> optsR.protocol <> "//" <> optsR.hostname <> ":" <> show optsR.port <> optsR.path <> ":"
-    req <- HTTPS.requestOpts optsR
-    req # once_ Client.responseH logResponse
-    end (OM.toWriteable $ Client.toOutgoingMessage req)
-  listenTcp netServer { host: "localhost", port: 8081 }
+    mbAddr <- NetServer.addressTcp netServer
+    case mbAddr of
+      Nothing -> unsafeCrashWith "testHttpsServer: missing server address"
+      Just { port } -> do
+        log $ "Listening on port " <> show port <> "."
+        let
+          optsR =
+            { protocol: "https:"
+            , method: "GET"
+            , hostname: "localhost"
+            , port
+            , path: "/"
+            , rejectUnauthorized: false
+            }
+        log $ optsR.method <> " " <> optsR.protocol <> "//" <> optsR.hostname <> ":" <> show optsR.port <> optsR.path <> ":"
+        req <- HTTPS.requestOpts optsR
+        req # once_ Client.responseH logResponse
+        end (OM.toWriteable $ Client.toOutgoingMessage req)
+  listenTcp netServer { host: "localhost", port: 0 }
 
 testHttps :: Aff Unit
 testHttps = testLocalHttps "local HTTPS" "/https?case=tls" Nothing "local HTTPS response\n"
@@ -234,30 +242,32 @@ testUpgrade :: Effect Unit
 testUpgrade = launchAff_ do
   server <- liftEffect HTTP.createServer
   let netServer = Server.toNetServer server
-  waitUntilListening netServer
+  httpPort <- waitUntilListening netServer
 
   -- This tests that the upgrade callback is not called when the request is not an HTTP upgrade
-  doRegularRequest server
+  doRegularRequest httpPort server
 
   -- These two requests test that the upgrade callback is called and that it has
   -- access to the original request and can write to the underlying TCP socket
-  checkUpgradeRequest server
-  checkWebSocketUpgrade server
+  checkUpgradeRequest httpPort server
+  checkWebSocketUpgrade httpPort server
 
   liftEffect do
     closeAllConnections server
     NetServer.close netServer
   where
-  httpPort = 3000
-
   waitUntilListening netServer = makeAff \done -> do
     netServer # once_ NetServer.listeningH do
-      liftEffect $ log $ "Listening on port " <> show httpPort <> "."
-      done $ Right unit
-    listenTcp netServer { host: "localhost", port: httpPort }
+      mbAddr <- NetServer.addressTcp netServer
+      case mbAddr of
+        Nothing -> done $ Left $ error "testUpgrade: missing server address"
+        Just { port } -> do
+          log $ "Listening on port " <> show port <> "."
+          done $ Right port
+    listenTcp netServer { host: "localhost", port: 0 }
     pure nonCanceler
 
-  doRegularRequest server = makeAff \done -> do
+  doRegularRequest httpPort server = makeAff \done -> do
     rmListener <- server # once Server.upgradeH \_ _ _ -> do
       unsafeCrashWith "testUpgrade - regularRequest - got an upgrade request when expected simple request"
     server # once_ Server.requestH (respond mempty)
@@ -273,7 +283,7 @@ testUpgrade = launchAff_ do
     end (OM.toWriteable $ Client.toOutgoingMessage reqSimple)
     pure nonCanceler
 
-  checkUpgradeRequest server = makeAff \done -> do
+  checkUpgradeRequest httpPort server = makeAff \done -> do
     rmListener <- server # once Server.requestH \_ -> do
       unsafeCrashWith "testUpgrade - checkUpgradeRequest - request handler fired instead of upgrade handler"
     server # once_ Server.upgradeH \req socket _ -> do
@@ -302,7 +312,7 @@ testUpgrade = launchAff_ do
     end (OM.toWriteable $ Client.toOutgoingMessage reqUpgrade)
     pure nonCanceler
 
-  checkWebSocketUpgrade server = makeAff \done -> do
+  checkWebSocketUpgrade httpPort server = makeAff \done -> do
     rmListener <- server # once Server.requestH \_ -> do
       unsafeCrashWith "testUpgrade - checkWebSocketUpgrade - request handler fired instead of upgrade handler"
     server # once_ Server.upgradeH \req socket _ -> do

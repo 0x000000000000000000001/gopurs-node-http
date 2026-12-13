@@ -1,4 +1,4 @@
-package Node_EventEmitter
+package eventemitter
 
 import (
 	"errors"
@@ -80,26 +80,25 @@ type responseEvents struct {
 
 func observeResponse(emitter *EventEmitter) *responseEvents {
 	events := &responseEvents{}
-	boxed := gopurs_runtime.Box(emitter)
-	GopursUnsafeOn(boxed, "end", gopurs_runtime.Func(func(_ gopurs_runtime.Value) gopurs_runtime.Value {
+	emitter.On("end", gopurs_runtime.Func(func(_ gopurs_runtime.Value) gopurs_runtime.Value {
 		events.order = append(events.order, "end")
 		return gopurs_runtime.Value{}
-	}), nil)
-	GopursUnsafeOn(boxed, "error", gopurs_runtime.Func(func(value gopurs_runtime.Value) gopurs_runtime.Value {
+	}))
+	emitter.On("error", gopurs_runtime.Func(func(value gopurs_runtime.Value) gopurs_runtime.Value {
 		events.order = append(events.order, "error")
 		events.err = gopurs_runtime.Unbox[error](value)
 		return gopurs_runtime.Value{}
-	}), nil)
+	}))
 	return events
 }
 
 func (events *responseEvents) listenForData(emitter *EventEmitter) {
-	GopursUnsafeOn(gopurs_runtime.Box(emitter), "data", gopurs_runtime.Func(func(value gopurs_runtime.Value) gopurs_runtime.Value {
+	emitter.On("data", gopurs_runtime.Func(func(value gopurs_runtime.Value) gopurs_runtime.Value {
 		events.order = append(events.order, "data")
 		// Keep the actual chunk: a reused read buffer would corrupt this value.
 		events.chunks = append(events.chunks, gopurs_runtime.Unbox[[]byte](value))
 		return gopurs_runtime.Value{}
-	}), nil)
+	}))
 }
 
 func assertNoResponseRead(t *testing.T, body *responseBodyProbe) {
